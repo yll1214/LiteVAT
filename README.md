@@ -2,6 +2,8 @@
 
 **Reliability-Guided Inference and Latency-Aware Control for Language-Guided Aerial Tracking**
 
+[Project page](https://yll1214.github.io/LiteVAT/) · [Paper (PDF)](docs/assets/LiteVAT.pdf) · [Code](https://github.com/yll1214/LiteVAT)
+
 LiteVAT is a language-guided object tracking framework for monocular RGB vision on unmanned aerial vehicles. The method adjusts the amount of feed-forward network (FFN) computation at runtime according to the tracking confidence and the margin between the target and its strongest competitor, estimates the target bearing and scale from historical observations and their capture timestamps, and keeps updating motion commands through asynchronous perception and control.
 
 ![Figure 2: Overview of LiteVAT](assets/litevat-figure-2.png)
