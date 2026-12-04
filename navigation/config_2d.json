@@ -1,0 +1,14 @@
+{
+  "control_hz": 20.0,
+  "max_forward_speed": 3.0,
+  "forward_gain": 1.5,
+  "max_acceleration": 0.5,
+  "max_jerk": 1.0,
+  "max_yaw_rate": 0.6,
+  "max_yaw_acceleration": 1.0,
+  "max_yaw_jerk": 3.0,
+  "max_observation_age": 1.0,
+  "observation_grace_s": 0.25,
+  "confirmation_memory_s": 0.6,
+  "prediction_horizon_s": 0.25
+}
