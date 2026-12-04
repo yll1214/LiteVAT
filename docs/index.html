@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiteVAT — Reliability-Guided Inference and Latency-Aware Control for Language-Guided Aerial Tracking</title>
+<meta name="description" content="LiteVAT: a language-guided UAV tracking framework that skips redundant FFN computation online and compensates visual latency for stable aerial following.">
+<meta property="og:title" content="LiteVAT: Language-Guided Aerial Tracking">
+<meta property="og:image" content="assets/fig1.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap">
+    <span class="brand">LiteVAT</span>
+    <div class="links">
+      <a href="#overview">Overview</a>
+      <a href="#highlights">Highlights</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#videos">Videos</a>
+      <a href="#bibtex">BibTeX</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero wrap">
+  <span class="venue">Project Page</span>
+  <h1>LiteVAT: Reliability-Guided Inference and Latency-Aware Control for Language-Guided Aerial Tracking</h1>
+  <p class="authors">Lingling Yang</p>
+  <p class="affil">Contact: <a href="mailto:yanglingling1214@163.com">yanglingling1214@163.com</a></p>
+
+  <div class="cta">
+    <a class="btn" href="assets/LiteVAT.pdf">Paper (PDF)</a>
+    <a class="btn ghost" href="https://github.com/yll1214/LiteVAT">Code</a>
+    <a class="btn ghost" href="assets/real-flight.mp4">Video</a>
+    <a class="btn ghost" href="#bibtex">BibTeX</a>
+  </div>
+
+  <div class="facts">
+    <span><b>20 FPS</b> on Jetson Orin NX</span>
+    <span><b>No retraining</b> · frozen weights</span>
+    <span><b>Simulation + real flights</b></span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="overview">
+    <figure>
+      <img src="assets/fig1.jpg" alt="Comparison between direct observation control and LiteVAT">
+      <figcaption><b>Figure 1.</b> Direct observation control (a) turns toward a stale box and reacts late; LiteVAT (b) keeps a reliability-gated observation, predicts the target state under the measured latency, and turns toward the estimated state.</figcaption>
+    </figure>
+
+    <h2>Abstract</h2>
+    <p class="abstract">Natural language-guided object tracking integrates visual features with linguistic semantic information to localize and track specified targets, providing a more flexible interaction paradigm for unmanned aerial vehicle (UAV) target following. However, existing vision-language tracking models suffer from substantial computational overhead, while visual inference latency and erroneous target localization can compromise flight control stability. To address these challenges, we propose <b>LiteVAT</b>, a natural language-guided UAV tracking framework based on monocular RGB vision. First, we introduce a <b>reliability-guided feed-forward network (FFN) optimization</b> method that dynamically adjusts the computational workload according to target confidence scores and language matching margins, reducing redundant computation without model retraining. Second, we estimate the target bearing and scale by integrating historical observations, language matching results, and image acquisition timestamps, mitigating the effects of erroneous localization and visual inference latency. Finally, we develop a <b>UAV control</b> method based on target bearing and scale variations, enabling continuous motion command updates through asynchronous tracking and control. Experiments on benchmarks, in simulation, and on a real UAV platform show that LiteVAT reduces computational overhead while improving tracking accuracy and flight stability.</p>
+  </section>
+
+  <section id="highlights">
+    <h2>Highlights</h2>
+    <div class="cards">
+      <div class="card">
+        <span class="num">1</span>
+        <h3>Reliability-guided FFN optimization</h3>
+        <p>Attention is kept intact while part of the FFN computation is bypassed per frame. The decision is made from the target score and the language matching margin, so the network runs on frozen weights with no retraining.</p>
+      </div>
+      <div class="card">
+        <span class="num">2</span>
+        <h3>Latency-aware state estimation</h3>
+        <p>An α–β filter runs on bearing and log-scale, gated by appearance and motion consistency. The prediction horizon adapts to the residual level, the yaw rate and the target's distance to the image border.</p>
+      </div>
+      <div class="card">
+        <span class="num">3</span>
+        <h3>Asynchronous tracking and control</h3>
+        <p>Tracking and control run in separate threads. Commands are refreshed between observations, so inference latency does not stall the flight loop and commands stay smooth.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="method">
+    <h2>Method</h2>
+    <p>Given one language description and monocular RGB frames, LiteVAT builds a template from the first frame, then runs a vision-language encoder whose FFN computation is selectively bypassed. The tracking output is bundled with a region feature, a language matching margin and a capture timestamp; the control thread turns this observation into bearing and scale, decides whether it is admissible, and predicts the target state until the next observation arrives.</p>
+
+    <figure>
+      <img src="assets/fig2.jpg" alt="Overview of the LiteVAT framework">
+      <figcaption><b>Figure 2.</b> Overview. Temporal token similarity and the previous reliability decide which FFN blocks to bypass; the tracking output drives an α–β state estimator with an adaptive horizon, and the control thread issues commands between asynchronous observations.</figcaption>
+    </figure>
+
+    <figure>
+      <img src="assets/fig3.jpg" alt="Latency-aware state estimation and adaptive horizon">
+      <figcaption><b>Figure 3.</b> Latency-aware state estimation. Valid history predicts the next observation; a large residual is rejected, while an accepted one updates the state with gain depending on the real interval. The horizon shrinks when the residual grows, the yaw rate rises, or the target approaches the image border.</figcaption>
+    </figure>
+  </section>
+
+  <section id="results">
+    <h2>Results</h2>
+
+    <h3>Comparison with state-of-the-art trackers</h3>
+    <div class="tblwrap"><table class="res">
+<tr>
+<th>Method</th>
+<th>Initialize</th>
+<th colspan="2">TNL2K</th>
+<th colspan="2">LaSOT</th>
+<th colspan="2">OTB99</th>
+<th colspan="2">MGIT</th>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>AUC</td>
+<td>PRE</td>
+<td>AUC</td>
+<td>PRE</td>
+<td>AUC</td>
+<td>PRE</td>
+<td>AUC</td>
+<td>PRE</td>
+</tr>
+<tr>
+<td>RVTNLN[54] (Feng et al. 2019)</td>
+<td>NL</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>54.0</td>
+<td>56.0</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>RTTNLD[55] (Feng et al. 2020)</td>
+<td>NL</td>
+<td>-</td>
+<td>-</td>
+<td>28.0</td>
+<td>28.0</td>
+<td>54.0</td>
+<td>78.0</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>GTI[56] (Yang et al. 2020)</td>
+<td>NL</td>
+<td>-</td>
+<td>-</td>
+<td>47.8</td>
+<td>47.6</td>
+<td>58.1</td>
+<td>73.2</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>TNL2K-1[47] (Wanget al. 2021)</td>
+<td>NL</td>
+<td>11.0</td>
+<td>6.0</td>
+<td>51.1</td>
+<td>49.3</td>
+<td>19.0</td>
+<td>24.0</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>JointNLT[3] (Zhou et al. 2021)</td>
+<td>NL</td>
+<td>52.1</td>
+<td>51.2</td>
+<td>52.8</td>
+<td>54.4</td>
+<td>57.8</td>
+<td>77.0</td>
+<td>59.2†</td>
+<td>43.8†</td>
+</tr>
+<tr>
+<td>UVLTrack-B[4] (Ma et al. 2024)</td>
+<td>NL</td>
+<td>45.4</td>
+<td>50.2</td>
+<td>61.4</td>
+<td>60.2</td>
+<td>61.3</td>
+<td>72.4</td>
+<td>56.1†</td>
+<td>44.6†</td>
+</tr>
+<tr>
+<td>LiteTrack[6] (Liu et al. 2026)</td>
+<td>NL</td>
+<td>48.8</td>
+<td>54.1</td>
+<td>67.3</td>
+<td>67.3</td>
+<td>66.9</td>
+<td>78.9</td>
+<td>58.1†</td>
+<td>49.2†</td>
+</tr>
+<tr class="ours">
+<td>LiteVAT(Ours)</td>
+<td>NL</td>
+<td>55.6</td>
+<td>62.1</td>
+<td>70.8</td>
+<td>71.4</td>
+<td>69.8</td>
+<td>82.0</td>
+<td>61.5†</td>
+<td>52.4†</td>
+</tr>
+<tr>
+<td>RVTNLN[54] (Feng et al. 2019)</td>
+<td>NL+BB</td>
+<td>25.0</td>
+<td>27.0</td>
+<td>50.0</td>
+<td>56.0</td>
+<td>67.0</td>
+<td>73.0</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>RTTNLD[55] (Feng et al. 2020)</td>
+<td>NL+BB</td>
+<td>25.0</td>
+<td>27.0</td>
+<td>35.0</td>
+<td>35.0</td>
+<td>61.0</td>
+<td>79.0</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>TNL2K-2[47] (Wanget al. 2021)</td>
+<td>NL+BB</td>
+<td>41.7</td>
+<td>42.0</td>
+<td>51.0</td>
+<td>55.0</td>
+<td>68.0</td>
+<td>88.0</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>JointNLT [3] (Zhou et al. 2021)</td>
+<td>NL+BB</td>
+<td>56.6</td>
+<td>57.9</td>
+<td>58.8</td>
+<td>62.3</td>
+<td>63.6</td>
+<td>87.1</td>
+<td>61.0†</td>
+<td>44.5†</td>
+</tr>
+<tr>
+<td>UVLTrack-B [4] (Ma et al. 2024)</td>
+<td>NL+BB</td>
+<td>55.3</td>
+<td>61.2</td>
+<td>67.5</td>
+<td>66.5</td>
+<td>69.9</td>
+<td>81.7</td>
+<td>63.7†</td>
+<td>53.0†</td>
+</tr>
+<tr>
+<td>DUTrack-256[5] (Ma et al. 2025)</td>
+<td>NL+BB</td>
+<td>64.9</td>
+<td>70.6</td>
+<td>72.9</td>
+<td>73.6</td>
+<td>70.9</td>
+<td>93.9</td>
+<td>70.6</td>
+<td>65.3</td>
+</tr>
+<tr>
+<td>LiteTrack[6] (Liu et al. 2026)</td>
+<td>NL+BB</td>
+<td>57.0</td>
+<td>62.9</td>
+<td>69.9</td>
+<td>69.8</td>
+<td>68.6</td>
+<td>81.2</td>
+<td>65.2†</td>
+<td>58.2†</td>
+</tr>
+<tr class="ours">
+<td>LiteVAT(Ours)</td>
+<td>NL+BB</td>
+<td>65.3</td>
+<td>70.8</td>
+<td>73.4</td>
+<td>73.9</td>
+<td>72.4</td>
+<td>86.3</td>
+<td>69.6†</td>
+<td>63.1†</td>
+</tr>
+</table></div>
+    <figcaption style="margin-bottom:26px"><b>Table 1.</b> AUC and precision on TNL2K, LaSOT, OTB99 and MGIT under NL and NL+BB initialization.</figcaption>
+
+    <h3>Simulation: target tracking success rate</h3>
+    <div class="tblwrap"><table class="res">
+<tr>
+<th>Method</th>
+<th>citystreet</th>
+<th>desert</th>
+<th>village</th>
+<th>downtown</th>
+<th>lake</th>
+<th>farmland</th>
+</tr>
+<tr>
+<td>SARL[57] (Luo et al. 2019)</td>
+<td>0.25±0.02</td>
+<td>0.06±0.00</td>
+<td>0.23±0.03</td>
+<td>0.29±0.01</td>
+<td>0.24±0.02</td>
+<td>0.23±0.01</td>
+</tr>
+<tr>
+<td>D-VAT[31] (Dionigi et al. 2024)</td>
+<td>0.26±0.02</td>
+<td>0.26±0.04</td>
+<td>0.22±0.05</td>
+<td>0.06±0.01</td>
+<td>0.26±0.06</td>
+<td>0.07±0.00</td>
+</tr>
+<tr>
+<td>GC-VAT [30] (Sun et al. 2025)</td>
+<td>0.80±0.30</td>
+<td>0.84±0.29</td>
+<td>0.73±0.32</td>
+<td>0.65±0.30</td>
+<td>0.61±0.31</td>
+<td>0.68±0.32</td>
+</tr>
+<tr>
+<td>OA-VAT[38] ((Sun et al. 2026)</td>
+<td>0.83±0.01</td>
+<td>0.83±0.01</td>
+<td>0.83±0.01</td>
+<td>0.99±0.01</td>
+<td>0.84±0.02</td>
+<td>0.83±0.02</td>
+</tr>
+<tr class="ours">
+<td>LiteVAT(Ours)</td>
+<td>0.99±0.01</td>
+<td>0.91±0.02</td>
+<td>0.84±0.00</td>
+<td>0.99±0.01</td>
+<td>0.90±0.01</td>
+<td>0.85±0.03</td>
+</tr>
+</table></div>
+    <figcaption style="margin-bottom:26px"><b>Table 2.</b> Success rate across six simulation scenes (mean ± std over runs).</figcaption>
+
+    <h3>Ablation on inference cost and accuracy</h3>
+    <div class="tblwrap"><table class="res">
+<tr>
+<th>Method</th>
+<th>FPS</th>
+<th>GPU</th>
+<th colspan="4">LaSOT</th>
+<th colspan="4">TNL2K</th>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td colspan="2">NL</td>
+<td colspan="2">NL+BB</td>
+<td colspan="2">NL</td>
+<td colspan="2">NL+BB</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td>AUC</td>
+<td>PRE</td>
+<td>AUC</td>
+<td>PRE</td>
+<td>AUC</td>
+<td>PRE</td>
+<td>AUC</td>
+<td>PRE</td>
+</tr>
+<tr>
+<td>Baseline[6]</td>
+<td>51.7</td>
+<td>70%</td>
+<td>67.3</td>
+<td>67.3</td>
+<td>69.9</td>
+<td>69.8</td>
+<td>48.8</td>
+<td>54.1</td>
+<td>57.0</td>
+<td>62.9</td>
+</tr>
+<tr>
+<td>+ Reliability Gate</td>
+<td>51.1</td>
+<td>70%</td>
+<td>69.8</td>
+<td>69.5</td>
+<td>71.8</td>
+<td>71.6</td>
+<td>51.6</td>
+<td>57.4</td>
+<td>60.1</td>
+<td>65.0</td>
+</tr>
+<tr>
+<td>+ Dense Retry</td>
+<td>51.1</td>
+<td>70%</td>
+<td>70.3</td>
+<td>71.0</td>
+<td>73.2</td>
+<td>73.9</td>
+<td>55.9</td>
+<td>62.3</td>
+<td>64.3</td>
+<td>70.0</td>
+</tr>
+<tr class="ours">
+<td>+ FFN Bypass(Ours)</td>
+<td>64.0</td>
+<td>44%</td>
+<td>70.8</td>
+<td>71.4</td>
+<td>73.4</td>
+<td>73.9</td>
+<td>55.6</td>
+<td>62.1</td>
+<td>65.3</td>
+<td>70.8</td>
+</tr>
+</table></div>
+    <figcaption style="margin-bottom:26px"><b>Table 3.</b> Ablation on an RTX 3090: FPS, GPU utilization, and accuracy on LaSOT and TNL2K under NL and NL+BB.</figcaption>
+
+    <h3>Ablation on control stability</h3>
+    <div class="tblwrap"><table class="res">
+<tr>
+<th>Method</th>
+<th>TSR ↑</th>
+<th>Distance MAE (m)↓</th>
+<th>Speed SD (m/s)↓</th>
+<th>Stop Ratio (%)↓</th>
+</tr>
+<tr>
+<td>Model+Identity-Motion Gate</td>
+<td>0.80±0.02</td>
+<td>0.83</td>
+<td>0.54</td>
+<td>3.8</td>
+</tr>
+<tr>
+<td>+ Adaptive Horizon</td>
+<td>0.86±0.02</td>
+<td>0.60</td>
+<td>0.36</td>
+<td>2.3</td>
+</tr>
+<tr class="ours">
+<td>+ Trend Feedforward(Ours)</td>
+<td>0.90±0.01</td>
+<td>0.52</td>
+<td>0.32</td>
+<td>0.5</td>
+</tr>
+</table></div>
+    <figcaption><b>Table 4.</b> Control-side ablation on the DAT citystreet scene with a 5 m reference distance.</figcaption>
+
+    <h3>Real-world flight</h3>
+    <figure>
+      <img src="assets/fig7.jpg" alt="Real-world flight trajectories and sampled frames">
+      <figcaption><b>Figure 4.</b> Two real flights. Left: top-down trajectories colored by tracking confidence. Right: sampled frames along the flight, together with the confidence and the measured observation latency over time.</figcaption>
+    </figure>
+  </section>
+
+  <section id="videos">
+    <h2>Videos</h2>
+    <p>Demo videos will be added shortly.</p>
+  </section>
+
+  <section id="bibtex">
+    <h2>BibTeX</h2>
+    <div class="copybar"><button onclick="copyBib()">Copy</button></div>
+    <pre class="bib" id="bibtext">@misc{yang2026litevat,
+  title        = {LiteVAT: Reliability-Guided Inference and Latency-Aware
+                  Control for Language-Guided Aerial Tracking},
+  author       = {Yang, Lingling},
+  year         = {2026},
+  howpublished = {\url{https://github.com/yll1214/LiteVAT}},
+  note         = {Project page: \url{https://yll1214.github.io/LiteVAT/}}
+}</pre>
+  </section>
+
+  <footer>
+    Code: <a href="https://github.com/yll1214/LiteVAT">github.com/yll1214/LiteVAT</a> ·
+    Contact: <a href="mailto:yanglingling1214@163.com">yanglingling1214@163.com</a><br>
+    Page layout adapted from common academic project-page templates.
+  </footer>
+</main>
+
+<script>
+function copyBib(){
+  const t=document.getElementById('bibtext').innerText;
+  navigator.clipboard.writeText(t).then(()=>{
+    const b=document.querySelector('.copybar button');
+    b.textContent='Copied'; setTimeout(()=>b.textContent='Copy',1200);
+  });
+}
+</script>
+</body>
+</html>
