@@ -62,7 +62,7 @@ table.res tr.ours td{font-weight:650}
 table.res tbody tr:hover{background:#fbfcfe}
 .videos{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:18px}
 .videos figure{margin:0}
-.videos video{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:12px;border:1px solid var(--line);background:#0b1220}
+.videos video{width:100%;aspect-ratio:16/9;object-fit:contain;display:block;border-radius:12px;border:1px solid var(--line);background:#0b1220}
 pre.bib{background:#0e1626;color:#dbe6f3;padding:20px;border-radius:14px;overflow-x:auto;
   font-size:.82rem;line-height:1.65;border:1px solid #1b2740}
 .copybar{display:flex;justify-content:flex-end;margin-bottom:-8px}
