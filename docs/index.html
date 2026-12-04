@@ -94,28 +94,28 @@
     <h2>Videos</h2>
     <div class="videos">
       <figure>
-        <video src="assets/v-city.mp4" controls loop muted playsinline preload="metadata"></video>
-        <figcaption>Simulation · city street</figcaption>
+        <video src="assets/v-city.mp4" controls loop muted playsinline preload="metadata" type="video/mp4"></video>
+        <figcaption>Simulation · city street (16 s)</figcaption>
       </figure>
       <figure>
-        <video src="assets/v-desert.mp4" controls loop muted playsinline preload="metadata"></video>
-        <figcaption>Simulation · desert</figcaption>
+        <video src="assets/v-desert.mp4" controls loop muted playsinline preload="metadata" type="video/mp4"></video>
+        <figcaption>Simulation · desert (24 s)</figcaption>
       </figure>
       <figure>
-        <video src="assets/v-farmland.mp4" controls loop muted playsinline preload="metadata"></video>
-        <figcaption>Simulation · farmland</figcaption>
+        <video src="assets/v-farmland.mp4" controls loop muted playsinline preload="metadata" type="video/mp4"></video>
+        <figcaption>Simulation · farmland (24 s)</figcaption>
       </figure>
       <figure>
-        <video src="assets/v-village.mp4" controls loop muted playsinline preload="metadata"></video>
-        <figcaption>Simulation · village</figcaption>
+        <video src="assets/v-village.mp4" controls loop muted playsinline preload="metadata" type="video/mp4"></video>
+        <figcaption>Simulation · village (24 s)</figcaption>
       </figure>
       <figure>
-        <video src="assets/real-flight2.mp4" poster="assets/poster-real1.jpg" controls muted playsinline preload="none"></video>
-        <figcaption>Real-world · first-person (real-flight2)</figcaption>
+        <video src="assets/real-flight2.mp4" poster="assets/poster-real1.jpg" controls muted playsinline preload="none" type="video/mp4"></video>
+        <figcaption>Real-world · first-person · full flight (61 s)</figcaption>
       </figure>
       <figure>
-        <video src="assets/real-flight1.mp4" poster="assets/poster-real2.jpg" controls muted playsinline preload="metadata"></video>
-        <figcaption>Real-world · third-person (real-flight1)</figcaption>
+        <video src="assets/real-flight1.mp4" poster="assets/poster-real2.jpg" controls muted playsinline preload="metadata" type="video/mp4"></video>
+        <figcaption>Real-world · third-person · full flight (109 s)</figcaption>
       </figure>
     </div>
   </section>
@@ -406,125 +406,6 @@
 </tr>
 </table></div>
     <figcaption style="margin-bottom:26px"><b>Table 2.</b> Success rate across six simulation scenes (mean ± std over runs).</figcaption>
-
-    <h3>Ablation on inference cost and accuracy</h3>
-    <div class="tblwrap"><table class="res">
-<tr>
-<th>Method</th>
-<th>FPS</th>
-<th>GPU</th>
-<th colspan="4">LaSOT</th>
-<th colspan="4">TNL2K</th>
-</tr>
-<tr>
-<td></td>
-<td></td>
-<td></td>
-<td colspan="2">NL</td>
-<td colspan="2">NL+BB</td>
-<td colspan="2">NL</td>
-<td colspan="2">NL+BB</td>
-</tr>
-<tr>
-<td></td>
-<td></td>
-<td></td>
-<td>AUC</td>
-<td>PRE</td>
-<td>AUC</td>
-<td>PRE</td>
-<td>AUC</td>
-<td>PRE</td>
-<td>AUC</td>
-<td>PRE</td>
-</tr>
-<tr>
-<td>Baseline[6]</td>
-<td>51.7</td>
-<td>70%</td>
-<td>67.3</td>
-<td>67.3</td>
-<td>69.9</td>
-<td>69.8</td>
-<td>48.8</td>
-<td>54.1</td>
-<td>57.0</td>
-<td>62.9</td>
-</tr>
-<tr>
-<td>+ Reliability Gate</td>
-<td>51.1</td>
-<td>70%</td>
-<td>69.8</td>
-<td>69.5</td>
-<td>71.8</td>
-<td>71.6</td>
-<td>51.6</td>
-<td>57.4</td>
-<td>60.1</td>
-<td>65.0</td>
-</tr>
-<tr>
-<td>+ Dense Retry</td>
-<td>51.1</td>
-<td>70%</td>
-<td>70.3</td>
-<td>71.0</td>
-<td>73.2</td>
-<td>73.9</td>
-<td>55.9</td>
-<td>62.3</td>
-<td>64.3</td>
-<td>70.0</td>
-</tr>
-<tr class="ours">
-<td>+ FFN Bypass(Ours)</td>
-<td>64.0</td>
-<td>44%</td>
-<td>70.8</td>
-<td>71.4</td>
-<td>73.4</td>
-<td>73.9</td>
-<td>55.6</td>
-<td>62.1</td>
-<td>65.3</td>
-<td>70.8</td>
-</tr>
-</table></div>
-    <figcaption style="margin-bottom:26px"><b>Table 3.</b> Ablation on an RTX 3090: FPS, GPU utilization, and accuracy on LaSOT and TNL2K under NL and NL+BB.</figcaption>
-
-    <h3>Ablation on control stability</h3>
-    <div class="tblwrap"><table class="res">
-<tr>
-<th>Method</th>
-<th>TSR ↑</th>
-<th>Distance MAE (m)↓</th>
-<th>Speed SD (m/s)↓</th>
-<th>Stop Ratio (%)↓</th>
-</tr>
-<tr>
-<td>Model+Identity-Motion Gate</td>
-<td>0.80±0.02</td>
-<td>0.83</td>
-<td>0.54</td>
-<td>3.8</td>
-</tr>
-<tr>
-<td>+ Adaptive Horizon</td>
-<td>0.86±0.02</td>
-<td>0.60</td>
-<td>0.36</td>
-<td>2.3</td>
-</tr>
-<tr class="ours">
-<td>+ Trend Feedforward(Ours)</td>
-<td>0.90±0.01</td>
-<td>0.52</td>
-<td>0.32</td>
-<td>0.5</td>
-</tr>
-</table></div>
-    <figcaption><b>Table 4.</b> Control-side ablation on the DAT citystreet scene with a 5 m reference distance.</figcaption>
 
   </section>
 
