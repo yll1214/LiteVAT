@@ -20,7 +20,6 @@
       <a href="#method">Method</a>
       <a href="#results">Results</a>
       <a href="#videos">Videos</a>
-      <a href="#bibtex">BibTeX</a>
     </div>
   </div>
 </nav>
@@ -34,7 +33,6 @@
   <div class="cta">
     <a class="btn ghost" href="https://github.com/yll1214/LiteVAT">Code</a>
     <a class="btn ghost" href="assets/real-flight.mp4">Video</a>
-    <a class="btn ghost" href="#bibtex">BibTeX</a>
   </div>
 
   <div class="facts">
@@ -523,19 +521,6 @@
     </figure>
   </section>
 
-  <section id="bibtex">
-    <h2>BibTeX</h2>
-    <div class="copybar"><button onclick="copyBib()">Copy</button></div>
-    <pre class="bib" id="bibtext">@misc{yang2026litevat,
-  title        = {LiteVAT: Reliability-Guided Inference and Latency-Aware
-                  Control for Language-Guided Aerial Tracking},
-  author       = {Yang, Lingling},
-  year         = {2026},
-  howpublished = {\url{https://github.com/yll1214/LiteVAT}},
-  note         = {Project page: \url{https://yll1214.github.io/LiteVAT/}}
-}</pre>
-  </section>
-
   <footer>
     Code: <a href="https://github.com/yll1214/LiteVAT">github.com/yll1214/LiteVAT</a> ·
     Contact: <a href="mailto:yanglingling1214@163.com">yanglingling1214@163.com</a><br>
@@ -543,14 +528,5 @@
   </footer>
 </main>
 
-<script>
-function copyBib(){
-  const t=document.getElementById('bibtext').innerText;
-  navigator.clipboard.writeText(t).then(()=>{
-    const b=document.querySelector('.copybar button');
-    b.textContent='Copied'; setTimeout(()=>b.textContent='Copy',1200);
-  });
-}
-</script>
 </body>
 </html>
