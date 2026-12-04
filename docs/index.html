@@ -18,8 +18,8 @@
       <a href="#overview">Overview</a>
       <a href="#highlights">Highlights</a>
       <a href="#method">Method</a>
-      <a href="#results">Results</a>
       <a href="#videos">Videos</a>
+      <a href="#results">Results</a>
     </div>
   </div>
 </nav>
@@ -87,6 +87,32 @@
     <figure>
       <img src="assets/fig3.jpg" alt="Latency-aware state estimation and adaptive horizon">
       <figcaption><b>Figure 3.</b> Latency-aware state estimation. Valid history predicts the next observation; a large residual is rejected, while an accepted one updates the state with gain depending on the real interval. The horizon shrinks when the residual grows, the yaw rate rises, or the target approaches the image border.</figcaption>
+    </figure>
+  </section>
+
+  <section id="videos">
+    <h2>Videos</h2>
+    <div class="videos">
+      <figure>
+        <video src="assets/v-city.mp4" controls loop muted playsinline preload="metadata"></video>
+        <figcaption>Simulation · city street</figcaption>
+      </figure>
+      <figure>
+        <video src="assets/v-desert.mp4" controls loop muted playsinline preload="metadata"></video>
+        <figcaption>Simulation · desert</figcaption>
+      </figure>
+      <figure>
+        <video src="assets/v-farmland.mp4" controls loop muted playsinline preload="metadata"></video>
+        <figcaption>Simulation · farmland</figcaption>
+      </figure>
+      <figure>
+        <video src="assets/v-village.mp4" controls loop muted playsinline preload="metadata"></video>
+        <figcaption>Simulation · village</figcaption>
+      </figure>
+    </div>
+    <figure>
+      <video src="assets/real-flight.mp4" controls muted playsinline preload="metadata"></video>
+      <figcaption><b>Real-world flight.</b> Full first-person flight (60 s): LiteVAT follows the described person on a real UAV.</figcaption>
     </figure>
   </section>
 
@@ -495,31 +521,7 @@
     </figure>
   </section>
 
-  <section id="videos">
-    <h2>Videos</h2>
-    <div class="videos">
-      <figure>
-        <video src="assets/v-city.mp4" controls loop muted playsinline preload="metadata"></video>
-        <figcaption>Simulation · city street</figcaption>
-      </figure>
-      <figure>
-        <video src="assets/v-desert.mp4" controls loop muted playsinline preload="metadata"></video>
-        <figcaption>Simulation · desert</figcaption>
-      </figure>
-      <figure>
-        <video src="assets/v-farmland.mp4" controls loop muted playsinline preload="metadata"></video>
-        <figcaption>Simulation · farmland</figcaption>
-      </figure>
-      <figure>
-        <video src="assets/v-village.mp4" controls loop muted playsinline preload="metadata"></video>
-        <figcaption>Simulation · village</figcaption>
-      </figure>
-    </div>
-    <figure>
-      <video src="assets/v-real.mp4" controls muted playsinline preload="metadata"></video>
-      <figcaption><b>Real-world flight.</b> First-person view of LiteVAT following the described person on a real UAV (clip).</figcaption>
-    </figure>
-  </section>
+
 
   <footer>
     Code: <a href="https://github.com/yll1214/LiteVAT">github.com/yll1214/LiteVAT</a> ·
