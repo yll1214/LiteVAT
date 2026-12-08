@@ -1,6 +1,6 @@
 # LiteVAT
 
-**Reliability-Guided Inference and Latency-Aware Control for Language-Guided Aerial Tracking**
+**Efficient Inference and Latency-Aware Control for Language-Guided UAV Active Tracking**
 
 [Project page](https://yll1214.github.io/LiteVAT/) · [Code](https://github.com/yll1214/LiteVAT)
 
